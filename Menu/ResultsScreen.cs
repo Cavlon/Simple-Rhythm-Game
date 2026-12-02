@@ -1,10 +1,12 @@
 using Godot;
-using System;
+using System.Collections.Generic;
 
 public class Results {
     public float Error;
     public int MaxCombo;
     public float Accuracy;
+	public int[] Counts;
+	public List<Vector2> NoteErrors;
 }
 
 public partial class ResultsScreen : CanvasLayer, IInitialisable
@@ -12,10 +14,17 @@ public partial class ResultsScreen : CanvasLayer, IInitialisable
 	Results results;
 
 	[Export] Control statsContainer;
+	[Export] RichTextLabel[] judgementCounts;
+	[Export] RichTextLabel gradeLabel;
+
+	[Export] ScatterPlot chart;
 
 	RichTextLabel accuracyLabel;
 	RichTextLabel comboLabel;
 	RichTextLabel errorLabel;
+
+	(string, Color)[] gradeStyles = [("S", Colors.White), ("A", new Color("e4b33e")), ("B", new Color("39CFB1")), ("F", new Color("FC6880"))];
+	float[] gradeThresholds = [99f, 95f, 90f, 0f];
 
 	public void Init(object _results) {
 		results = (Results)_results;
@@ -28,11 +37,27 @@ public partial class ResultsScreen : CanvasLayer, IInitialisable
 		comboLabel = statsContainer.GetNode<RichTextLabel>("ComboLabel");
 		errorLabel = statsContainer.GetNode<RichTextLabel>("ErrorLabel");
 
+		results = SaveComponent.Load<Results>("user://results.json");
+
 		accuracyLabel.Text = $"Accuracy: {results.Accuracy:0.#}%";
 		comboLabel.Text = $"Max Combo: {results.MaxCombo}x";
 		errorLabel.Text = $"Avg. Error: {results.Error:0.#}ms";
 
+		for (int i = 0; i < 4; i++) {
+			judgementCounts[i].Text = results.Counts[i].ToString();
+		}
+
+		for (int i = 0; i < 4; i++) {
+			if (results.Accuracy > gradeThresholds[i]) {
+				gradeLabel.Text = gradeStyles[i].Item1;
+				gradeLabel.Modulate = gradeStyles[i].Item2;
+				break;
+			}
+		}
+
 		SetBackground();
+
+		chart.SetData(results.NoteErrors, new Vector2(0, results.NoteErrors[^1].X + 1000), new Vector2(-DataManager.GameplaySettings.missWindow, DataManager.GameplaySettings.missWindow));
 	}
 
 	void SetBackground() {
@@ -40,17 +65,12 @@ public partial class ResultsScreen : CanvasLayer, IInitialisable
 		background.Texture = DataManager.Instance.backgroundTexture;
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
-
 	public override void _UnhandledInput(InputEvent @event)
     {
 		if (@event is InputEventMouseMotion || @event.IsEcho())
             return;
 
-		if (@event.IsActionPressed("ui_cancel")) {
+		if (@event.IsActionPressed("ui_cancel") || @event.IsActionPressed("ui_accept")) {
 			SceneManager.ChangeScene(SceneManager.Scene.SongSelect, 1f);
 		}
     }

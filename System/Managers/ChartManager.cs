@@ -29,6 +29,7 @@ public partial class ChartManager : Node
 
 		lookAhead = (int)((hitField.Position.Y - noteManager.Position.Y) * 1000 / _gameSettings.scrollSpeed);
         _ = MusicManager.Instance.StartAudio(-lookAhead - _gameSettings.startTime);
+        // _ = MusicManager.Instance.StartAudio(chart.HitObjects[^1].StartTime-lookAhead);
 
 		chartLength = chart.HitObjects[^1].StartTime;
 		skipThresh = chart.HitObjects[0].StartTime - lookAhead - _gameSettings.startTime - _gameSettings.skipThresh;

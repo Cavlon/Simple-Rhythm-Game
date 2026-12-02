@@ -7,5 +7,6 @@ script = ExtResource("1_hxeci")
 receptorPosY = 50
 scrollSpeed = 1000
 notePoolSize = 400
+maxFps = 60
 skipThresh = 2000
 metadata/_custom_type_script = "uid://qsdq4vpavup2"

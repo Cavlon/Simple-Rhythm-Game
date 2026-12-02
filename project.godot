@@ -32,6 +32,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="Maximum Tempo"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/easy_charts/plugin.cfg")
+
 [importer_defaults]
 
 texture={

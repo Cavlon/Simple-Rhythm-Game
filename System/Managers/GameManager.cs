@@ -1,6 +1,6 @@
 using Godot;
 using System;
-using System.IO;
+using System.Collections.Generic;
 
 public partial class GameManager : Node
 {
@@ -25,6 +25,9 @@ public partial class GameManager : Node
 
 	float[] judgementAccuracies = [100f, 98.25f, 65f, 0f];
 	(string, Color)[] judgementStyles = [("Marvelous", Colors.White), ("Perfect", new Color("e4b33e")), ("Great", new Color("39CFB1")), ("Miss", new Color("FC6880"))];
+	int[] judgementCounts = [0, 0, 0, 0];
+
+	List<Vector2> noteErrors = [];
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -55,21 +58,25 @@ public partial class GameManager : Node
         if (MusicManager.Instance.songTime >= songEnd && !songOver) {
 			songOver = true;
 			maxCombo = Math.Max(maxCombo, combo);
-			Results results = new() { Accuracy = accuracy, MaxCombo = maxCombo, Error = errorSum / notesProcessed };
-			SceneManager.ChangeScene(SceneManager.Scene.Results, 1.5f, "", "", results);
+			Results results = new() { Accuracy = accuracy, MaxCombo = maxCombo, Error = errorSum / notesProcessed, Counts = judgementCounts, NoteErrors = noteErrors };
+			SaveComponent.Save(results, "user://results.json");
+			SceneManager.ChangeScene(SceneManager.Scene.Results, 1.5f, data: results);
 		}
     }
 
-	void ProcessNote(int judgement, float errorTime) {
+	void ProcessNote(int judgement, int errorTime) {
 		notesProcessed++;
 		accuracySum += judgementAccuracies[judgement];
 		errorSum += errorTime;
+		judgementCounts[judgement]++;
 
 		if (judgement < 3) combo++;
 		else {
 			maxCombo = Math.Max(maxCombo, combo);
 			combo = 0;
 		}
+
+		noteErrors.Add(new Vector2(MusicManager.Instance.songTime, errorTime));
 
 		accuracy = accuracySum / notesProcessed;
 		uiManager.SetAccuracy(accuracy);

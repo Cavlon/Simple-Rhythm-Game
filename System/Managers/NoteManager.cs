@@ -26,7 +26,7 @@ public partial class NoteManager : Node2D
 	float[] judgements = new float[4];
 
 	[Signal]
-    public delegate void NoteJudgedEventHandler(int judgement, float errorTime);
+    public delegate void NoteJudgedEventHandler(int judgement, int errorTime);
 
 	public void Initialise(int screenHeight)
 	{

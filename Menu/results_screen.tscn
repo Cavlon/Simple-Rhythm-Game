@@ -3,10 +3,14 @@
 [ext_resource type="Theme" uid="uid://dkqf73l6hqg84" path="res://Assets/Themes/default_theme.tres" id="1_1im5h"]
 [ext_resource type="Script" uid="uid://fa5qgjabiv6o" path="res://Menu/ResultsScreen.cs" id="1_wunri"]
 [ext_resource type="Texture2D" uid="uid://i0e7u7q4kn6q" path="res://Assets/Skin/rank-panel.png" id="2_wunri"]
+[ext_resource type="Script" uid="uid://cyssnxdt4le2a" path="res://Menu/ScatterPlot.cs" id="4_glrbo"]
 
-[node name="ResultsScreen" type="CanvasLayer" unique_id=974523342 node_paths=PackedStringArray("statsContainer")]
+[node name="ResultsScreen" type="CanvasLayer" unique_id=974523342 node_paths=PackedStringArray("statsContainer", "judgementCounts", "gradeLabel", "chart")]
 script = ExtResource("1_wunri")
 statsContainer = NodePath("ColorRect/HBoxContainer")
+judgementCounts = [NodePath("HBoxContainer/VBoxContainer/MarvCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/PerfCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/GreatCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/MissCount/RichTextLabel2")]
+gradeLabel = NodePath("ColorRect/Control/RichTextLabel")
+chart = NodePath("HBoxContainer/ColorRect/Chart")
 
 [node name="BGColorRect" type="ColorRect" parent="." unique_id=1305793630]
 anchors_preset = 15
@@ -30,10 +34,12 @@ stretch_mode = 5
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 149.0
-offset_top = 95.0
+offset_top = 126.0
 offset_right = -149.0
-offset_bottom = 132.0
+offset_bottom = 163.0
 grow_horizontal = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
 color = Color(0.15686275, 0.15686275, 0.15686275, 1)
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ColorRect" unique_id=1847266617]
@@ -98,10 +104,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -50.0
-offset_top = -50.0
-offset_right = 50.0
-offset_bottom = 50.0
+offset_left = -53.01172
+offset_top = -53.011726
+offset_right = 53.01172
+offset_bottom = 53.01171
 grow_horizontal = 2
 grow_vertical = 2
 rotation = 0.7853982
@@ -126,6 +132,229 @@ pivot_offset_ratio = Vector2(0.5, 0.5)
 theme = ExtResource("1_1im5h")
 theme_override_font_sizes/normal_font_size = 90
 text = "S"
-fit_content = true
+scroll_active = false
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=659146065]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 76.0
+offset_top = 311.0
+offset_right = -76.0
+offset_bottom = -113.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/separation = 45
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=439339517]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MarvCount" type="ColorRect" parent="HBoxContainer/VBoxContainer" unique_id=1653346002]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/MarvCount" unique_id=689125030]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -20.0
+offset_right = 221.0
+offset_bottom = 20.0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_font_sizes/normal_font_size = 25
+text = "Marvelous"
+scroll_active = false
+vertical_alignment = 1
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/MarvCount" unique_id=1099992707]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -20.0
+offset_right = -20.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+text = "0"
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="HBoxContainer/VBoxContainer" unique_id=1062773516]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PerfCount" type="ColorRect" parent="HBoxContainer/VBoxContainer" unique_id=1617739565]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/PerfCount" unique_id=10470390]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -20.0
+offset_right = 221.0
+offset_bottom = 20.0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_colors/default_color = Color(0.89411765, 0.7019608, 0.24313726, 1)
+theme_override_font_sizes/normal_font_size = 25
+text = "Perfect"
+scroll_active = false
+vertical_alignment = 1
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/PerfCount" unique_id=1269625651]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -20.0
+offset_right = -20.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_colors/default_color = Color(0.89411765, 0.7019608, 0.24313726, 1)
+text = "0"
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Control2" type="Control" parent="HBoxContainer/VBoxContainer" unique_id=1524487439]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GreatCount" type="ColorRect" parent="HBoxContainer/VBoxContainer" unique_id=1103723261]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/GreatCount" unique_id=416198664]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -20.0
+offset_right = 221.0
+offset_bottom = 20.0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_colors/default_color = Color(0.22352941, 0.8117647, 0.69411767, 1)
+theme_override_font_sizes/normal_font_size = 25
+text = "Great"
+scroll_active = false
+vertical_alignment = 1
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/GreatCount" unique_id=114720609]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -20.0
+offset_right = -20.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_colors/default_color = Color(0.22352941, 0.8117647, 0.69411767, 1)
+text = "0"
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Control3" type="Control" parent="HBoxContainer/VBoxContainer" unique_id=30060930]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MissCount" type="ColorRect" parent="HBoxContainer/VBoxContainer" unique_id=66061937]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/MissCount" unique_id=1564779104]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -20.0
+offset_right = 221.0
+offset_bottom = 20.0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_colors/default_color = Color(0.9882353, 0.40784314, 0.5019608, 1)
+theme_override_font_sizes/normal_font_size = 25
+text = "Miss"
+scroll_active = false
+vertical_alignment = 1
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/MissCount" unique_id=600543216]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -20.0
+offset_right = -20.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_colors/default_color = Color(0.9882353, 0.40784314, 0.5019608, 1)
+text = "0"
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ColorRect" type="ColorRect" parent="HBoxContainer" unique_id=1068682245]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+mouse_filter = 1
+color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+
+[node name="Chart" type="Control" parent="HBoxContainer/ColorRect" unique_id=909584176]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+mouse_filter = 1
+script = ExtResource("4_glrbo")
+backgroundColour = Color(0.08078336, 0.080783345, 0.0807833, 1)
+xPadding = Vector2(40, 20)
+yPadding = Vector2(20, 20)
+pointRadius = 1.2
