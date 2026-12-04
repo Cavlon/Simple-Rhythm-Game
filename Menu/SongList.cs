@@ -32,21 +32,12 @@ public partial class SongList : Control
 	bool holdUp = false;
 	bool dragging = false;
 
+	bool reset = false;
+
 	// Called when the node enters the scene tree for the first time.
 	public void Initialise(SongSelect _songSelect)
 	{
 		songSelect = _songSelect;
-
-		Parser parser = new();
-		mapsets = parser.ParseAllMapsets(DataManager.Instance.SongsFolder);
-
-		mapsetInds = new int[mapsets.Count];
-
-		entryCount = 0;
-		for (int i = 0; i < mapsets.Count; i++) {
-			mapsetInds[i] = entryCount;
-			entryCount += mapsets[i].MapCount;
-		}
 
 		songEntryTemplate = GetNode<SongEntry>("SongEntry");
 		songEntryTemplate.AnchorRight = 1f;
@@ -55,42 +46,10 @@ public partial class SongList : Control
 		entryHeight = songEntryTemplate.Size.Y;
 		entrySpace = entryHeight + spacing;
 
-		entryPool = new SongEntry[(int)(Size.Y / entrySpace) + 3];
-		entryPool[0] = songEntryTemplate;
-		UpdateEntry(0);
-		songEntryTemplate.Clicked += UpdateSelection;
+		ImportMapsets();
 
-		if (entryCount == 0) {
-			songEntryTemplate.Visible = false;
-		}
-
-		for (int i = 1; i < entryPool.Length; i++) {
-			SongEntry entry = (SongEntry)songEntryTemplate.Duplicate();
-			entry.AnchorRight = 1f;
-			entry.Position = new Vector2(entry.Position.X, i * entrySpace);
-			
-			if (i >= entryCount) {
-				entry.Visible = false;
-			}
-
-			entryPool[i] = entry;
-			
-			AddChild(entry);
-
-			UpdateEntry(i);
-			entry.Clicked += UpdateSelection;
-		}
-
-		UpdateBottom();
-
-		UpdateList();
-
-		if (DataManager.Instance.listInd == -1) {
-			Random r = new();
-			UpdateSelection(r.Next(entryCount));
-		} else {
-			UpdateSelection(DataManager.Instance.listInd);
-		}
+		songEntryTemplate.Clicked += SelectSong;
+		Resized += Reset;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -206,9 +165,53 @@ public partial class SongList : Control
 		}
 
 		if (@event.IsActionPressed("ui_accept")) {
-			UpdateSelection(selectedInd);
+			SelectSong(selectedInd);
 		}
     }
+
+	public void Reset() {
+		if (reset) return;
+		reset = true;
+		Callable.From(InitialisePool).CallDeferred();
+	}
+
+	void InitialisePool() {
+		reset = false;
+
+		if (entryPool != null) {
+			for (int i = 1; i < entryPool.Length; i++) {
+				entryPool[i].QueueFree();
+			}
+		}
+
+		entryPool = new SongEntry[(int)(Size.Y / entrySpace) + 3];
+		entryPool[0] = songEntryTemplate;
+
+		UpdateEntry(0);
+
+		for (int i = 1; i < entryPool.Length; i++) {
+			SongEntry entry = (SongEntry)songEntryTemplate.Duplicate();
+			entry.AnchorRight = 1f;
+			entry.Position = new Vector2(entry.Position.X, i * entrySpace);
+			
+			entryPool[i] = entry;
+			AddChild(entry);
+			entry.Clicked += SelectSong;
+
+			UpdateEntry(i);
+		}
+
+		UpdateBottom();
+
+		UpdateList();
+
+		if (DataManager.Instance.listInd == -1) {
+			Random r = new();
+			UpdateSelection(r.Next(entryCount));
+		} else {
+			UpdateSelection(DataManager.Instance.listInd);
+		}
+	}
 
 	void UpdateBottom() {
 		bottomPos = entryCount * entrySpace - spacing;
@@ -223,7 +226,6 @@ public partial class SongList : Control
 	}
 
 	void UpdateList() {
-
 		UpdatePositions();
 
 		SongEntry firstEntry = entryPool[startInd % entryPool.Length];
@@ -253,6 +255,13 @@ public partial class SongList : Control
 	void UpdateEntry(int listIndex) {
 		SongEntry entry = entryPool[listIndex % entryPool.Length];
 
+		if (listIndex >= entryCount) {
+			entry.Visible = false;
+			return;
+		}
+
+		entry.Visible = true;
+
 		(int mapsetInd, int mapInd) = FindMapsetIndices(listIndex);
 		entry.SetData(listIndex, mapsets[mapsetInd], mapInd);
 		_ = entry.SetImage();
@@ -269,19 +278,13 @@ public partial class SongList : Control
 	void UpdateSelection(int newSelectInd) {
 		if (newSelectInd < 0 || newSelectInd >= entryCount) return;
 
-		if (newSelectInd == selectedInd) {
-			QuaMapset selectedMapset = mapsets[selectedMapInds.Item1];
-            SceneManager.ChangeScene(SceneManager.Scene.Game, 1.5f, $"{selectedMapset.Artist} - {selectedMapset.SongTitle}", $"By: {selectedMapset.Creator}");
-		}
-
 		if (selectedInd > -1 && selectedInd < entryCount) entryPool[selectedInd % entryPool.Length].UnSelected();
 		selectedInd = newSelectInd;
 
 		float selectedPos = selectedInd * entrySpace + entryHeight / 2f;
-		targetScroll = selectedPos - Size.Y/2f;
+		targetScroll = 
 
-		if (targetScroll < 0) targetScroll = 0;
-		else if (targetScroll + Size.Y > bottomPos) targetScroll = bottomPos - Size.Y;
+		targetScroll = Math.Clamp(selectedPos - Size.Y/2f, 0, Math.Max(0, bottomPos - Size.Y));
 
 		UpdateList();
 
@@ -296,6 +299,15 @@ public partial class SongList : Control
 		songSelect.UpdateMapAssets();
 
 		if (selectedInd >= startInd && selectedInd < startInd + entryPool.Length) entryPool[selectedInd % entryPool.Length].Selected();
+	}
+
+	void SelectSong(int newSelectInd) {
+		if (newSelectInd == selectedInd) {
+			QuaMapset selectedMapset = mapsets[selectedMapInds.Item1];
+            SceneManager.ChangeScene(SceneManager.Scene.Game, 1.5f, $"{selectedMapset.Artist} - {selectedMapset.SongTitle}", $"By: {selectedMapset.Creator}");
+		} else {
+			UpdateSelection(newSelectInd);
+		}
 	}
 
 	void InterpolateScroll(double delta) {
@@ -321,5 +333,18 @@ public partial class SongList : Control
 		}
 
 		return (mapsetInd, globalIndex - mapsetInds[mapsetInd]);
+	}
+
+	public void ImportMapsets() {
+		Parser parser = new();
+		mapsets = parser.ParseAllMapsets(DataManager.Instance.SongsFolder);
+
+		mapsetInds = new int[mapsets.Count];
+
+		entryCount = 0;
+		for (int i = 0; i < mapsets.Count; i++) {
+			mapsetInds[i] = entryCount;
+			entryCount += mapsets[i].MapCount;
+		}
 	}
 }

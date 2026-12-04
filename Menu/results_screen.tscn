@@ -355,6 +355,6 @@ size_flags_stretch_ratio = 2.0
 mouse_filter = 1
 script = ExtResource("4_glrbo")
 backgroundColour = Color(0.08078336, 0.080783345, 0.0807833, 1)
-xPadding = Vector2(40, 20)
+xPadding = Vector2(40, 25)
 yPadding = Vector2(20, 20)
 pointRadius = 1.2

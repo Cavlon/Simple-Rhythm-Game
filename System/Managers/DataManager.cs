@@ -1,4 +1,4 @@
-using System.Diagnostics.Contracts;
+using System.IO;
 using Godot;
 
 public partial class DataManager : Node
@@ -24,7 +24,8 @@ public partial class DataManager : Node
         GameplaySettings = GD.Load<GameplaySettings>("res://System/GameplaySettings.tres");
         StyleSettings = GD.Load<StyleSettings>("res://System/StyleSettings.tres");
 
-        SongsFolder = ProjectSettings.GlobalizePath("res://Assets/Songs");
+        SongsFolder = ProjectSettings.GlobalizePath("user://Songs");
+        Directory.CreateDirectory(SongsFolder);
         listInd = -1;
     }
 

@@ -23,7 +23,6 @@ MusicManager="*uid://5b4ppkednjxf"
 
 [display]
 
-window/size/mode=3
 window/size/resizable=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
@@ -34,7 +33,7 @@ project/assembly_name="Maximum Tempo"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/easy_charts/plugin.cfg")
+enabled=PackedStringArray()
 
 [importer_defaults]
 

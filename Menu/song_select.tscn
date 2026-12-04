@@ -2,10 +2,18 @@
 
 [ext_resource type="Script" uid="uid://ba8cequjiied0" path="res://Menu/SongSelect.cs" id="1_sn5hh"]
 [ext_resource type="PackedScene" uid="uid://mywrep0fp63v" path="res://Menu/song_list.tscn" id="1_uwcq4"]
+[ext_resource type="Theme" uid="uid://dkqf73l6hqg84" path="res://Assets/Themes/default_theme.tres" id="2_q81xd"]
 
-[node name="SongSelect" type="CanvasLayer" unique_id=1352502293]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1w1ch"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gl68d"]
+
+[node name="SongSelect" type="CanvasLayer" unique_id=1352502293 node_paths=PackedStringArray("songList", "importButton", "fileSelect")]
 script = ExtResource("1_sn5hh")
-debounceTime = 0.2
+songList = NodePath("VBoxContainer/HBoxContainer/SongList")
+importButton = NodePath("VBoxContainer/Header/Button")
+fileSelect = NodePath("FileDialog")
+debounceTime = 0.3
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1217655154]
 anchors_preset = 15
@@ -24,4 +32,49 @@ grow_vertical = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SongList" parent="." unique_id=904538529 instance=ExtResource("1_uwcq4")]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=894282564]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="ColorRect" parent="VBoxContainer" unique_id=29664032]
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+color = Color(0.14901961, 0.14901961, 0.14901961, 1)
+
+[node name="Button" type="Button" parent="VBoxContainer/Header" unique_id=629208388]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -127.0
+offset_top = 6.0
+offset_right = -12.0
+offset_bottom = -6.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = ExtResource("2_q81xd")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxEmpty_1w1ch")
+text = "+ Import Songs"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1748673152]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer" unique_id=192913850]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_gl68d")
+
+[node name="SongList" parent="VBoxContainer/HBoxContainer" unique_id=904538529 instance=ExtResource("1_uwcq4")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="FileDialog" type="FileDialog" parent="." unique_id=837708095]

@@ -1,15 +1,19 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
 
 public partial class SongSelect : CanvasLayer
 {
+	[Export] SongList songList;
+	[Export] Button importButton;
+	[Export] FileDialog fileSelect;
+
 	[Export] float debounceTime;
 	float debounceTimer = 0;
-
-	SongList songList;
 
 	TextureRect background;
 
@@ -24,11 +28,17 @@ public partial class SongSelect : CanvasLayer
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		songList = GetNode<SongList>("SongList");
-
 		background = GetNode<TextureRect>("Background");
 		background.Modulate = new Color(Colors.White, DataManager.StyleSettings.backgroundOpacity);
 		viewportDims = (ProjectSettings.GetSetting("display/window/size/viewport_width").AsInt32(), ProjectSettings.GetSetting("display/window/size/viewport_height").AsInt32());
+
+		fileSelect.UseNativeDialog = true;
+        fileSelect.FileMode = FileDialog.FileModeEnum.OpenFiles; // Allows multi-select
+        fileSelect.Access = FileDialog.AccessEnum.Filesystem;
+        fileSelect.Filters = ["*.qp;Quaver Mapset Package"];
+
+        importButton.Pressed += () => fileSelect.PopupCentered(new Vector2I(800, 500));
+        fileSelect.FilesSelected += ImportFiles;
 
 		songList.Initialise(this);
 
@@ -90,4 +100,31 @@ public partial class SongSelect : CanvasLayer
 	async Task UpdateAudio(CancellationToken token) {
 		await MusicManager.Instance.StartAudio(DataManager.Instance.Mapset.SongPreviewTime, token);
 	}
+
+	void ImportFiles(string[] paths) {
+        Directory.CreateDirectory(DataManager.Instance.SongsFolder);
+
+        foreach (string qpPath in paths) {
+            ImportMapset(qpPath);
+        }
+
+		songList.ImportMapsets();
+        songList.Reset();
+    }
+
+	void ImportMapset(string qpPath) {
+        string dir = DataManager.Instance.SongsFolder.PathJoin(Path.GetFileNameWithoutExtension(qpPath));
+		GD.Print($"Importing '{qpPath}'");
+
+		if (Directory.Exists(dir)) {
+            GD.PrintErr($"Mapset '{qpPath}' already exists");
+			return;
+        }
+
+        try {
+            ZipFile.ExtractToDirectory(qpPath, dir);
+        } catch (Exception e) {
+            GD.PrintErr($"Failed to import '{qpPath}': {e.Message}");
+        }
+    }
 }
