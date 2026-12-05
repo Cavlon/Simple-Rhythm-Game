@@ -1,7 +1,21 @@
 [gd_scene format=3 uid="uid://h5irycy8tmer"]
 
 [ext_resource type="Script" uid="uid://e2elc0eog4he" path="res://Gameplay/Note.cs" id="1_7qumr"]
+[ext_resource type="Texture2D" uid="uid://6qo6xp4wo7ru" path="res://Assets/Skin/HitObjects/note-hitobject-1.png" id="2_rdns1"]
+[ext_resource type="Texture2D" uid="uid://trq7jckqfvgu" path="res://Assets/Skin/HitObjects/note-holdbody-1.png" id="3_f5g5k"]
+[ext_resource type="Texture2D" uid="uid://hgqena0gpk0d" path="res://Assets/Skin/HitObjects/note-holdend-1.png" id="4_p4scv"]
 
-[node name="Note" type="Sprite2D" unique_id=68301638]
-scale = Vector2(0.5, 0.5)
+[node name="Note" type="Node2D" unique_id=1363906762]
 script = ExtResource("1_7qumr")
+
+[node name="BodySprite" type="Sprite2D" parent="." unique_id=1406728077]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_f5g5k")
+
+[node name="TailSprite" type="Sprite2D" parent="." unique_id=1915916317]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_p4scv")
+
+[node name="HeadSprite" type="Sprite2D" parent="." unique_id=492135898]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_rdns1")

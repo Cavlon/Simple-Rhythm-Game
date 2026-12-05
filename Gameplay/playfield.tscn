@@ -9,6 +9,10 @@
 [ext_resource type="Texture2D" uid="uid://btcbf4d1iyvj0" path="res://Assets/Skin/HitObjects/note-hitobject-2.png" id="7_w8ite"]
 [ext_resource type="Texture2D" uid="uid://c0ejrt61brlrq" path="res://Assets/Skin/HitObjects/note-hitobject-3.png" id="8_tcdvd"]
 [ext_resource type="Texture2D" uid="uid://ccfexus037m3k" path="res://Assets/Skin/HitObjects/note-hitobject-4.png" id="9_j8tju"]
+[ext_resource type="Texture2D" uid="uid://bvv3l16g2pmfc" path="res://Assets/Skin/HitObjects/note-holdhitobject-1.png" id="10_5vq7o"]
+[ext_resource type="Texture2D" uid="uid://bln58w4ficb3j" path="res://Assets/Skin/HitObjects/note-holdhitobject-2.png" id="11_f6qxq"]
+[ext_resource type="Texture2D" uid="uid://v8my1f7btbcn" path="res://Assets/Skin/HitObjects/note-holdhitobject-3.png" id="12_nakoh"]
+[ext_resource type="Texture2D" uid="uid://b6fxpcl0nj5ne" path="res://Assets/Skin/HitObjects/note-holdhitobject-4.png" id="13_v7tet"]
 
 [node name="Playfield" type="Node2D" unique_id=536273278 node_paths=PackedStringArray("backgroundSprite")]
 script = ExtResource("1_1fk6d")
@@ -16,6 +20,8 @@ backgroundSprite = NodePath("Background")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1832158282]
 texture = ExtResource("2_fri3p")
+
+[node name="NoteHolder" type="Node2D" parent="." unique_id=1597724582]
 
 [node name="Hitfield" parent="." unique_id=247482771 instance=ExtResource("4_i1ht5")]
 position = Vector2(0, 270)
@@ -26,5 +32,4 @@ script = ExtResource("5_fri3p")
 noteScene = ExtResource("6_uswiv")
 noteHolder = NodePath("../NoteHolder")
 noteTextures = Array[Texture2D]([ExtResource("6_cqp8x"), ExtResource("7_w8ite"), ExtResource("8_tcdvd"), ExtResource("9_j8tju")])
-
-[node name="NoteHolder" type="Node2D" parent="." unique_id=1597724582]
+holdNoteTextures = Array[Texture2D]([ExtResource("10_5vq7o"), ExtResource("11_f6qxq"), ExtResource("12_nakoh"), ExtResource("13_v7tet")])

@@ -31,7 +31,9 @@ public partial class ChartManager : Node
         _ = MusicManager.Instance.StartAudio(-lookAhead - _gameSettings.startTime);
         // _ = MusicManager.Instance.StartAudio(chart.HitObjects[^1].StartTime-lookAhead);
 
-		chartLength = chart.HitObjects[^1].StartTime;
+		if (chart.HitObjects[^1].EndTime > 0) chartLength = chart.HitObjects[^1].EndTime;
+		else chartLength = chart.HitObjects[^1].StartTime;
+
 		skipThresh = chart.HitObjects[0].StartTime - lookAhead - _gameSettings.startTime - _gameSettings.skipThresh;
 	}
 
@@ -39,7 +41,7 @@ public partial class ChartManager : Node
 	public override void _Process(double delta)
 	{
 		while (notePointer < chart.HitObjects.Count && MusicManager.Instance.songTime + lookAhead >= chart.HitObjects[notePointer].StartTime) {
-			noteManager.SpawnNote(chart.HitObjects[notePointer].Lane-1, chart.HitObjects[notePointer].StartTime);
+			noteManager.SpawnNote(chart.HitObjects[notePointer].Lane-1, chart.HitObjects[notePointer]);
 			notePointer++;
 		}
 	}

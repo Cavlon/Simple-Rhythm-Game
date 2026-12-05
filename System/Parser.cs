@@ -70,7 +70,7 @@ public class QuaNote
     public int Lane { get; set; }
     
     [YamlMember(Alias = "EndTime")]
-    public float EndTime { get; set; }
+    public int EndTime { get; set; }
 }
 
 public class TimingPoint

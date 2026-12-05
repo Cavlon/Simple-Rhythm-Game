@@ -24,6 +24,8 @@ public partial class SceneManager : Node
 	ShaderMaterial shaderMaterial;
 	Tween transitionTween;
 
+	public bool transitioning = false;
+
     public override void _Ready()
     {
         Instance = this;
@@ -46,6 +48,8 @@ public partial class SceneManager : Node
     }
 
 	async Task Transition(PackedScene scene, float duration, string mainText, string subText, Action<Node> onInstantiate) {
+		transitioning = true;
+
 		if (transitionTween != null && transitionTween.IsRunning()) {
             transitionTween.Kill();
         }
@@ -80,6 +84,7 @@ public partial class SceneManager : Node
         await ToSignal(transitionTween, Tween.SignalName.Finished);
 
         transitionLayer.Visible = false;
+		transitioning = false;
 	}
 
 	void UpdateScene(PackedScene scene, Action<Node> onInstantiate) {
@@ -108,4 +113,10 @@ public partial class SceneManager : Node
 		Game,
 		Results
 	}
+
+	public override void _Input(InputEvent @event) {
+        if (transitioning) {
+            GetViewport().SetInputAsHandled();
+        }
+    }
 }

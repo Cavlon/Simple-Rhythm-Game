@@ -41,13 +41,14 @@ public partial class InputManager : Node
 			for (int i = 0; i < 4; i++) {
 				if (buttonDown[i]) {
 					if (@event.IsActionReleased(LaneKeys[i])) {
+						noteManager.LaneInputUp(i);
 						hitField.ReceptorUp(i);
 						buttonDown[i] = false;
 						return;
 					}
 				} else {
 					if (@event.IsActionPressed(LaneKeys[i])) {
-						noteManager.LaneInput(i);
+						noteManager.LaneInputDown(i);
 						hitField.ReceptorDown(i);
 						buttonDown[i] = true;
 						return;

@@ -8,6 +8,7 @@ public partial class NoteManager : Node2D
 	[Export] PackedScene noteScene;
 	[Export] Node2D noteHolder;
 	[Export] Texture2D[] noteTextures;
+	[Export] Texture2D[] holdNoteTextures;
 
 	GameplaySettings _gameSettings;
 	StyleSettings _styleSettings;
@@ -17,7 +18,7 @@ public partial class NoteManager : Node2D
 	int[] spawnPositions = new int[4];
 	int endPosY;
 
-	Queue<(int, int)>[] activeNotes = new Queue<(int, int)>[4];
+	Queue<(int, QuaNote)>[] activeNotes = new Queue<(int, QuaNote)>[4];
 
 	Note[] notePool;
 	int poolInd = 0;
@@ -53,8 +54,8 @@ public partial class NoteManager : Node2D
 		for (int i = 0; i < poolCount; i++) {
 			Note note = noteScene.Instantiate<Note>();
 			noteHolder.AddChild(note);
-			note.Initialise(endPosY);
-			note.Scale = Vector2.One * _styleSettings.receptorScale * 0.5f;
+			note.Initialise(endPosY, screenHeight/2 - _gameSettings.receptorPosY);
+			note.Scale = Vector2.One * _styleSettings.receptorScale;
 			notePool[i] = note;
 		}
 
@@ -70,13 +71,23 @@ public partial class NoteManager : Node2D
         {
             while (activeNotes[i].Count > 0)
             {
-                (int, int) activeNote = activeNotes[i].Peek();
-				int error = MusicManager.Instance.songTime - activeNote.Item2;
-
-                if (error < judgements[2]) 
-                    break;
-				
+                (int, QuaNote) activeNote = activeNotes[i].Peek();
 				Note note = notePool[activeNote.Item1];
+				int error = MusicManager.Instance.songTime - activeNote.Item2.StartTime;
+
+				if (!note.longNote) {
+					if (error < judgements[2]) 
+                    	break;
+				} else {
+					if (!note.held) {
+						if (error < judgements[2]) 
+                    		break;
+					} else {
+						error = MusicManager.Instance.songTime - activeNote.Item2.EndTime;
+						if (error < judgements[2]) 
+                    		break;
+					}
+				}
 
 				EmitSignal(SignalName.NoteJudged, 3, judgements[3]);
                 activeNotes[i].Dequeue();
@@ -86,14 +97,23 @@ public partial class NoteManager : Node2D
         }
 	}
 
-	public void SpawnNote(int lane, int hitTime) {
+	public void SpawnNote(int lane, QuaNote noteData) {
 		if (poolCount == 0) {
 			GD.PrintErr("Note Pool Empty");
 			return;
 		}
 
-		activeNotes[lane].Enqueue((poolInd, hitTime));
-		notePool[poolInd].Spawn(spawnPositions[lane], Position.Y, noteTextures[lane]);
+		activeNotes[lane].Enqueue((poolInd, noteData));
+
+		float endPosY = 0f;
+		Texture2D noteTexture = noteTextures[lane];
+
+		if (noteData.EndTime != 0) {
+			endPosY = (noteData.EndTime - noteData.StartTime) * scrollSpeed / 1000f;
+			noteTexture = holdNoteTextures[lane];
+		}
+
+		notePool[poolInd].Spawn(spawnPositions[lane], Position.Y, endPosY, noteTexture);
 
 		poolInd = (poolInd + 1) % _gameSettings.notePoolSize;
 		poolCount--;
@@ -109,13 +129,54 @@ public partial class NoteManager : Node2D
 		poolCount++;
 	}
 
-	public void LaneInput(int lane) {
+	public void LaneInputDown(int lane) {
 		if (activeNotes[lane].Count == 0) return;
 
-		(int, int) activeNote = activeNotes[lane].Peek();
+		(int, QuaNote) activeNote = activeNotes[lane].Peek();
 		Note note = notePool[activeNote.Item1];
 
-		int error = MusicManager.Instance.songTime - activeNote.Item2;
+		int error = MusicManager.Instance.songTime - activeNote.Item2.StartTime;
+		int dist = Math.Abs(error);
+
+		if (!note.longNote) {
+			for (int i = 0; i < 4; i++) {
+				if (dist < judgements[i]) {
+					EmitSignal(SignalName.NoteJudged, i, error);
+
+					activeNotes[lane].Dequeue();
+					note.Disable();
+					poolCount++;
+					return;
+				}
+			}
+		} else {
+			for (int i = 0; i < 3; i++) {
+				if (dist < judgements[i]) {
+					EmitSignal(SignalName.NoteJudged, i, error);
+					note.held = true;
+					return;
+				}
+			}
+
+			if (dist < judgements[3]) {
+				EmitSignal(SignalName.NoteJudged, 3, error);
+
+				activeNotes[lane].Dequeue();
+				note.Kill();
+				poolCount++;
+			}
+		}
+	}
+
+	public void LaneInputUp(int lane) {
+		if (activeNotes[lane].Count == 0) return;
+
+		(int, QuaNote) activeNote = activeNotes[lane].Peek();
+		Note note = notePool[activeNote.Item1];
+
+		if (!note.longNote || !note.held) return;
+
+		int error = MusicManager.Instance.songTime - activeNote.Item2.EndTime;
 		int dist = Math.Abs(error);
 
 		for (int i = 0; i < 4; i++) {
@@ -128,5 +189,11 @@ public partial class NoteManager : Node2D
 				return;
 			}
 		}
+
+		EmitSignal(SignalName.NoteJudged, 3, Math.Max(error, -judgements[3]));
+
+		activeNotes[lane].Dequeue();
+		note.Kill();
+		poolCount++;
 	}
 }

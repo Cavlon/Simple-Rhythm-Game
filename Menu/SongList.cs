@@ -226,6 +226,8 @@ public partial class SongList : Control
 	}
 
 	void UpdateList() {
+		if (entryCount == 0) return;
+
 		UpdatePositions();
 
 		SongEntry firstEntry = entryPool[startInd % entryPool.Length];
