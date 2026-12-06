@@ -8,7 +8,7 @@
 [node name="ResultsScreen" type="CanvasLayer" unique_id=974523342 node_paths=PackedStringArray("statsContainer", "judgementCounts", "gradeLabel", "chart")]
 script = ExtResource("1_wunri")
 statsContainer = NodePath("ColorRect/HBoxContainer")
-judgementCounts = [NodePath("HBoxContainer/VBoxContainer/MarvCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/PerfCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/GreatCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/MissCount/RichTextLabel2")]
+judgementCounts = [NodePath("HBoxContainer/VBoxContainer/MarvCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/PerfCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/GreatCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/GoodCount/RichTextLabel2"), NodePath("HBoxContainer/VBoxContainer/MissCount/RichTextLabel2")]
 gradeLabel = NodePath("ColorRect/Control/RichTextLabel")
 chart = NodePath("HBoxContainer/ColorRect/Chart")
 
@@ -286,6 +286,52 @@ scroll_active = false
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Control4" type="Control" parent="HBoxContainer/VBoxContainer" unique_id=1420000820]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GoodCount" type="ColorRect" parent="HBoxContainer/VBoxContainer" unique_id=1819952116]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+color = Color(0.15686275, 0.15686275, 0.15686275, 1)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/GoodCount" unique_id=944571178]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -20.0
+offset_right = 221.0
+offset_bottom = 20.0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_colors/default_color = Color(0.2627451, 0.7294118, 0.8117647, 1)
+theme_override_font_sizes/normal_font_size = 25
+text = "Good"
+scroll_active = false
+vertical_alignment = 1
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/GoodCount" unique_id=517957849]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -20.0
+offset_right = -20.0
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = ExtResource("1_1im5h")
+theme_override_colors/default_color = Color(0.2627451, 0.7294118, 0.8117647, 1)
+text = "0"
+scroll_active = false
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="Control3" type="Control" parent="HBoxContainer/VBoxContainer" unique_id=30060930]
 layout_mode = 2
 size_flags_vertical = 3
@@ -355,6 +401,6 @@ size_flags_stretch_ratio = 2.0
 mouse_filter = 1
 script = ExtResource("4_glrbo")
 backgroundColour = Color(0.08078336, 0.080783345, 0.0807833, 1)
-xPadding = Vector2(40, 25)
-yPadding = Vector2(20, 20)
+xPadding = Vector2(45, 25)
+yPadding = Vector2(25, 25)
 pointRadius = 1.2

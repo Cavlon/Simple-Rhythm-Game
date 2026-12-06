@@ -7,6 +7,14 @@ public partial class HitfieldVisualiser : Node2D
 	GameplaySettings _gameSettings;
     StyleSettings _styleSettings;
 
+    Color[] bandColours = [
+        new Color(1.0f, 1.0f, 1.0f, 0.45f),
+        new Color(1.0f, 1.0f, 0.0f, 0.35f),
+        new Color(0.0f, 1.0f, 0.0f, 0.25f),
+        new Color(0.0f, 0.0f, 1.0f, 0.15f),
+        new Color(1.0f, 0.0f, 0.0f, 0.05f)
+    ];
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -21,30 +29,13 @@ public partial class HitfieldVisualiser : Node2D
 
         float scale = _gameSettings.scrollSpeed / 1000f;
 
-        float marvelousSize = _gameSettings.marvelousWindow * scale;
-        float perfectSize = _gameSettings.perfectWindow * scale;
-        float greatSize = _gameSettings.greatWindow * scale;
-        float missSize = _gameSettings.missWindow * scale;
-
-        DrawRect(
-            new Rect2(-_styleSettings.playfieldWidth/2, -missSize, _styleSettings.playfieldWidth, missSize * 2),
-            new Color(1.0f, 0.0f, 0.0f, 0.05f)
-        );
-
-        DrawRect(
-            new Rect2(-_styleSettings.playfieldWidth/2, -greatSize, _styleSettings.playfieldWidth, greatSize * 2),
-            new Color(0.0f, 1.0f, 0.0f, 0.15f)
-        );
-
-        DrawRect(
-            new Rect2(-_styleSettings.playfieldWidth/2, -perfectSize, _styleSettings.playfieldWidth, perfectSize * 2),
-            new Color(1.0f, 1.0f, 0.0f, 0.25f)
-        );
-
-		DrawRect(
-            new Rect2(-_styleSettings.playfieldWidth/2, -marvelousSize, _styleSettings.playfieldWidth, marvelousSize * 2),
-            new Color(1.0f, 1.0f, 1.0f, 0.35f)
-        );
+        for (int i = -_gameSettings.judgementWindows.Length-1; i >= 0; i--) {
+            float size = _gameSettings.judgementWindows[i] * scale;
+            DrawRect(
+                new Rect2(-_styleSettings.playfieldWidth/2, -size, _styleSettings.playfieldWidth, size * 2),
+                bandColours[i]
+            );
+        }
 
         // 4. Draw the core receptor line right across the middle
         DrawLine(

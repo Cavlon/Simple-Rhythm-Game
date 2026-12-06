@@ -24,8 +24,6 @@ public partial class NoteManager : Node2D
 	int poolInd = 0;
 	int poolCount;
 
-	float[] judgements = new float[4];
-
 	[Signal]
     public delegate void NoteJudgedEventHandler(int judgement, int errorTime);
 
@@ -58,11 +56,6 @@ public partial class NoteManager : Node2D
 			note.Scale = Vector2.One * _styleSettings.receptorScale;
 			notePool[i] = note;
 		}
-
-		judgements[0] = _gameSettings.marvelousWindow;
-        judgements[1] = _gameSettings.perfectWindow;
-        judgements[2] = _gameSettings.greatWindow;
-        judgements[3] = _gameSettings.missWindow;
 	}
 
 	public override void _Process(double delta)
@@ -76,20 +69,20 @@ public partial class NoteManager : Node2D
 				int error = MusicManager.Instance.songTime - activeNote.Item2.StartTime;
 
 				if (!note.longNote) {
-					if (error < judgements[2]) 
+					if (error < _gameSettings.judgementWindows[^2]) 
                     	break;
 				} else {
 					if (!note.held) {
-						if (error < judgements[2]) 
+						if (error < _gameSettings.judgementWindows[^2]) 
                     		break;
 					} else {
 						error = MusicManager.Instance.songTime - activeNote.Item2.EndTime;
-						if (error < judgements[2]) 
+						if (error < _gameSettings.judgementWindows[^2]) 
                     		break;
 					}
 				}
 
-				EmitSignal(SignalName.NoteJudged, 3, judgements[3]);
+				EmitSignal(SignalName.NoteJudged, _gameSettings.judgementWindows.Length-1, _gameSettings.judgementWindows[^1]);
                 activeNotes[i].Dequeue();
                 note.Kill();
                 poolCount++;
@@ -139,8 +132,8 @@ public partial class NoteManager : Node2D
 		int dist = Math.Abs(error);
 
 		if (!note.longNote) {
-			for (int i = 0; i < 4; i++) {
-				if (dist < judgements[i]) {
+			for (int i = 0; i < _gameSettings.judgementWindows.Length; i++) {
+				if (dist < _gameSettings.judgementWindows[i]) {
 					EmitSignal(SignalName.NoteJudged, i, error);
 
 					activeNotes[lane].Dequeue();
@@ -150,16 +143,16 @@ public partial class NoteManager : Node2D
 				}
 			}
 		} else {
-			for (int i = 0; i < 3; i++) {
-				if (dist < judgements[i]) {
+			for (int i = 0; i < _gameSettings.judgementWindows.Length-1; i++) {
+				if (dist < _gameSettings.judgementWindows[i]) {
 					EmitSignal(SignalName.NoteJudged, i, error);
 					note.held = true;
 					return;
 				}
 			}
 
-			if (dist < judgements[3]) {
-				EmitSignal(SignalName.NoteJudged, 3, error);
+			if (dist < _gameSettings.judgementWindows[^1]) {
+				EmitSignal(SignalName.NoteJudged, _gameSettings.judgementWindows.Length-1, error);
 
 				activeNotes[lane].Dequeue();
 				note.Kill();
@@ -179,8 +172,8 @@ public partial class NoteManager : Node2D
 		int error = MusicManager.Instance.songTime - activeNote.Item2.EndTime;
 		int dist = Math.Abs(error);
 
-		for (int i = 0; i < 4; i++) {
-			if (dist < judgements[i]) {
+		for (int i = 0; i < _gameSettings.judgementWindows.Length; i++) {
+			if (dist < _gameSettings.judgementWindows[i]) {
 				EmitSignal(SignalName.NoteJudged, i, error);
 
 				activeNotes[lane].Dequeue();
@@ -190,7 +183,7 @@ public partial class NoteManager : Node2D
 			}
 		}
 
-		EmitSignal(SignalName.NoteJudged, 3, Math.Max(error, -judgements[3]));
+		EmitSignal(SignalName.NoteJudged, _gameSettings.judgementWindows.Length-1, -_gameSettings.judgementWindows[^1]);
 
 		activeNotes[lane].Dequeue();
 		note.Kill();

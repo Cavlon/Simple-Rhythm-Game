@@ -72,6 +72,7 @@ public partial class SceneManager : Node
 
 		GetTree().Paused = false;
 		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+		transitioning = false;
 
 		shaderMaterial.SetShaderParameter("progress", 0f);
 		shaderMaterial.SetShaderParameter("invert", false);
@@ -84,7 +85,6 @@ public partial class SceneManager : Node
         await ToSignal(transitionTween, Tween.SignalName.Finished);
 
         transitionLayer.Visible = false;
-		transitioning = false;
 	}
 
 	void UpdateScene(PackedScene scene, Action<Node> onInstantiate) {

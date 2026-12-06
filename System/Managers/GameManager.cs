@@ -23,15 +23,18 @@ public partial class GameManager : Node
 	int songEnd;
 	bool songOver = false;
 
-	float[] judgementAccuracies = [100f, 98.25f, 65f, 0f];
-	(string, Color)[] judgementStyles = [("Marvelous", Colors.White), ("Perfect", new Color("e4b33e")), ("Great", new Color("39CFB1")), ("Miss", new Color("FC6880"))];
-	int[] judgementCounts = [0, 0, 0, 0];
+	float[] judgementAccuracies = [100f, 98.25f, 65f, 25f, 0f];
+	int[] judgementCounts = [0, 0, 0, 0, 0];
 
 	List<Vector2> noteErrors = [];
+
+	GameplaySettings _gameSettings;
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+		_gameSettings = DataManager.GameplaySettings;
+
 		Parser parser = new();
 		chartData = parser.ParseQuaChart(DataManager.Instance.MapPath);
 
@@ -47,7 +50,7 @@ public partial class GameManager : Node
 
 		songEnd = Math.Min(chartManager.chartLength + 1500, MusicManager.Instance.songLength);
 
-		Engine.MaxFps = DataManager.GameplaySettings.maxFps;
+		Engine.MaxFps = _gameSettings.maxFps;
 		Input.UseAccumulatedInput = false;
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Mailbox);
 		Input.MouseMode = Input.MouseModeEnum.ConfinedHidden;
@@ -70,7 +73,7 @@ public partial class GameManager : Node
 		errorSum += errorTime;
 		judgementCounts[judgement]++;
 
-		if (judgement < 3) combo++;
+		if (judgement < 4) combo++;
 		else {
 			maxCombo = Math.Max(maxCombo, combo);
 			combo = 0;
@@ -80,7 +83,7 @@ public partial class GameManager : Node
 
 		accuracy = accuracySum / notesProcessed;
 		uiManager.SetAccuracy(accuracy);
-		uiManager.SetJudgement(judgementStyles[judgement].Item1, judgementStyles[judgement].Item2);
+		uiManager.SetJudgement(_gameSettings.judgementLabels[judgement], _gameSettings.judgementColours[judgement]);
 		uiManager.SetCombo(combo);
 	}
 

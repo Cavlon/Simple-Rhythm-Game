@@ -23,8 +23,8 @@ public partial class ResultsScreen : CanvasLayer, IInitialisable
 	RichTextLabel comboLabel;
 	RichTextLabel errorLabel;
 
-	(string, Color)[] gradeStyles = [("S", Colors.White), ("A", new Color("e4b33e")), ("B", new Color("39CFB1")), ("F", new Color("FC6880"))];
-	float[] gradeThresholds = [99f, 95f, 90f, 0f];
+	(string, Color)[] gradeStyles = [("S", Colors.White), ("A", new Color("e4b33e")), ("B", new Color("39CFB1")), ("C", new Color("43BACF")), ("F", new Color("FC6880"))];
+	float[] gradeThresholds = [99f, 95f, 90f, 80f, 0f];
 
 	public void Init(object _results) {
 		results = (Results)_results;
@@ -43,11 +43,11 @@ public partial class ResultsScreen : CanvasLayer, IInitialisable
 		comboLabel.Text = $"Max Combo: {results.MaxCombo}x";
 		errorLabel.Text = $"Avg. Error: {results.Error:0.#}ms";
 
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < judgementCounts.Length; i++) {
 			judgementCounts[i].Text = results.Counts[i].ToString();
 		}
 
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < gradeThresholds.Length; i++) {
 			if (results.Accuracy > gradeThresholds[i]) {
 				gradeLabel.Text = gradeStyles[i].Item1;
 				gradeLabel.Modulate = gradeStyles[i].Item2;
@@ -57,7 +57,11 @@ public partial class ResultsScreen : CanvasLayer, IInitialisable
 
 		SetBackground();
 
-		chart.SetData(results.NoteErrors, new Vector2(0, results.NoteErrors[^1].X + 1000), new Vector2(-DataManager.GameplaySettings.missWindow, DataManager.GameplaySettings.missWindow));
+		chart.SetData(
+			results.NoteErrors,
+			new Vector2(0, results.NoteErrors[^1].X + 1000),
+			new Vector2(-DataManager.GameplaySettings.judgementWindows[^1], DataManager.GameplaySettings.judgementWindows[^1])
+		);
 	}
 
 	void SetBackground() {

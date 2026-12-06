@@ -12,10 +12,9 @@ public partial class GameplaySettings : Resource
     [Export] public int notePoolSize = 100;
 
     [ExportGroup("Judgements")]
-    [Export] public float marvelousWindow = 18f;
-    [Export] public float perfectWindow = 43f;
-    [Export] public float greatWindow = 76f;
-    [Export] public float missWindow = 164f;
+    [Export] public float[] judgementWindows = [18f, 43f, 76f, 127f, 164f];
+    [Export] public Color[] judgementColours = [Colors.White, new Color("e4b33e"), new Color("39CFB1"), new Color("43BACF"), new Color("FC6880")];
+    [Export] public string[] judgementLabels = ["Marvelous", "Perfect", "Great", "Good", "Miss"];
 
     [ExportGroup("Process")]
     [Export] public int maxFps = 240;
